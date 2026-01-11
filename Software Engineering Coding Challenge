@@ -1,0 +1,87 @@
+from abc import ABC, abstractmethod
+
+# 1. This will define the interface for observer
+class observer(ABC):
+    @abstractmethod
+    def update(self, subject):
+        pass
+
+# 2. This will define the interface for subject
+class subject(ABC):
+    def __init__(self):
+        self._observers = []
+
+    def attach(self, observer: observer):
+        if observer not in self._observers:
+            self._observers.append(observer)
+
+    def detach(self, observer: observer):
+        self._observers.remove(observer)
+
+    def notify(self):
+        for observer in self._observers:
+            observer.update(self)
+
+# 3. This will provide an implementation of the Concrete Subject: Machine
+class machine(subject):
+    def __init__(self, name, initial_state="IDLE"):
+        super().__init__()
+        self.name = name
+        self._state = initial_state
+
+    @property
+    def state(self):
+        return self._state
+
+    @state.setter
+    def state(self, new_state):
+        if self._state != new_state:
+            self._state = new_state
+            self.notify() # Send a notification to observers when the state had been changed
+
+# 4. This will provide an implementation of the Concrete Observer: Employee
+class employee(observer):
+    def __init__(self, name, role):
+        self.name = name
+        self.role = role
+
+    def update(self, subject: machine):
+        # This will initiate an override of the method for updating in order to produce information that is specific
+        print(f"Notification for {self.name} ({self.role}):")
+        print(f"  Machine '{subject.name}' state updated to: {subject.state}")
+        print("-" * 20)
+
+# 5. This is the main function that will provide a demonstration of the pattern
+def main():
+    # Provide a definition of machine instances
+    machine_A = machine("Machine-A", "IDLE")
+    machine_B = machine("Machine-B", "PRODUCING")
+
+    # Provide a definition of the instances of the employee
+    manager = employee("Molly", "Manager")
+    tech = employee("Jake", "Technician")
+    operator = employee("Sam", "Operator")
+
+    # Undertake a registration of the interests of the employees regarding machines utilizing the attached
+    print("Registering interests...")
+    machine_A.attach(manager)
+    machine_A.attach(tech)
+    machine_B.attach(manager)
+    machine_B.attach(operator)
+    print("-" * 20)
+
+    # Complete various changes to the state of the subject whilst also analysing notifications
+    print("Altering the state of Machine-A to PRODUCING...")
+    machine_A.state = "PRODUCING"
+    
+    print("Altering the state of Machine-B to STARVED...")
+    machine_B.state = "STARVED"
+
+    # Conduct an additional change and detach and observer
+    print("Molly detaches from Machine-A...")
+    machine_A.detach(manager)
+    print("Altering the state of Machine-A to IDLE...")
+    machine_A.state = "IDLE" # The update will not be received by Molly
+
+if __name__ == "__main__":
+    main()
